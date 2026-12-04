@@ -1,0 +1,306 @@
+{
+  "note": "공개 도메인 NASA 영상을 숏츠 형태로 편집하고 한글 자막을 더한 예시예요. 원본은 효과음 없는 편집본, 최종 보완은 자막·컷에 CC0 소리를 붙인 버전이에요. 저장된 편집 예시이며 자동 자막 인식 결과는 아니에요.",
+  "events": [
+    {
+      "event": {
+        "id": "transition-cut-0",
+        "label": "컷 전환 1",
+        "kind": "soft",
+        "time": 2.97,
+        "end": 3.23,
+        "offset": 0,
+        "sourceEnd": 0.26,
+        "fadeIn": 0.004,
+        "fadeOut": 0.06,
+        "gainDb": -10,
+        "enabled": true,
+        "manual": true,
+        "assetId": "transition-whoosh",
+        "sourceType": "action",
+        "lane": 0,
+        "candidates": [
+          {
+            "id": 427979,
+            "name": "Short Whoosh, 13x",
+            "creator": "Kinoton",
+            "duration": 14.316,
+            "license": "CC0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "preview": "https://cdn.freesound.org/previews/427/427979_2247456-hq.mp3",
+            "source": "https://freesound.org/people/Kinoton/sounds/427979/"
+          }
+        ],
+        "sound": {
+          "id": 427979,
+          "name": "Short Whoosh, 13x",
+          "creator": "Kinoton",
+          "duration": 14.316,
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "preview": "https://cdn.freesound.org/previews/427/427979_2247456-hq.mp3",
+          "source": "https://freesound.org/people/Kinoton/sounds/427979/"
+        },
+        "reason": "예시 영상의 컷 전환에 맞춘 저장된 편집 예시입니다. AI 자동 자막 인식 결과가 아닙니다."
+      },
+      "audio": "transition-whoosh.wav"
+    },
+    {
+      "event": {
+        "id": "transition-cut-1",
+        "label": "컷 전환 2",
+        "kind": "soft",
+        "time": 5.97,
+        "end": 6.23,
+        "offset": 0,
+        "sourceEnd": 0.26,
+        "fadeIn": 0.004,
+        "fadeOut": 0.06,
+        "gainDb": -10,
+        "enabled": true,
+        "manual": true,
+        "assetId": "transition-whoosh",
+        "sourceType": "action",
+        "lane": 0,
+        "candidates": [
+          {
+            "id": 427979,
+            "name": "Short Whoosh, 13x",
+            "creator": "Kinoton",
+            "duration": 14.316,
+            "license": "CC0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "preview": "https://cdn.freesound.org/previews/427/427979_2247456-hq.mp3",
+            "source": "https://freesound.org/people/Kinoton/sounds/427979/"
+          }
+        ],
+        "sound": {
+          "id": 427979,
+          "name": "Short Whoosh, 13x",
+          "creator": "Kinoton",
+          "duration": 14.316,
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "preview": "https://cdn.freesound.org/previews/427/427979_2247456-hq.mp3",
+          "source": "https://freesound.org/people/Kinoton/sounds/427979/"
+        },
+        "reason": "예시 영상의 컷 전환에 맞춘 저장된 편집 예시입니다. AI 자동 자막 인식 결과가 아닙니다."
+      },
+      "audio": "transition-whoosh.wav"
+    },
+    {
+      "event": {
+        "id": "transition-cut-2",
+        "label": "컷 전환 3",
+        "kind": "soft",
+        "time": 8.97,
+        "end": 9.23,
+        "offset": 0,
+        "sourceEnd": 0.26,
+        "fadeIn": 0.004,
+        "fadeOut": 0.06,
+        "gainDb": -10,
+        "enabled": true,
+        "manual": true,
+        "assetId": "transition-whoosh",
+        "sourceType": "action",
+        "lane": 0,
+        "candidates": [
+          {
+            "id": 427979,
+            "name": "Short Whoosh, 13x",
+            "creator": "Kinoton",
+            "duration": 14.316,
+            "license": "CC0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "preview": "https://cdn.freesound.org/previews/427/427979_2247456-hq.mp3",
+            "source": "https://freesound.org/people/Kinoton/sounds/427979/"
+          }
+        ],
+        "sound": {
+          "id": 427979,
+          "name": "Short Whoosh, 13x",
+          "creator": "Kinoton",
+          "duration": 14.316,
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "preview": "https://cdn.freesound.org/previews/427/427979_2247456-hq.mp3",
+          "source": "https://freesound.org/people/Kinoton/sounds/427979/"
+        },
+        "reason": "예시 영상의 컷 전환에 맞춘 저장된 편집 예시입니다. AI 자동 자막 인식 결과가 아닙니다."
+      },
+      "audio": "transition-whoosh.wav"
+    },
+    {
+      "event": {
+        "id": "transition-text-0",
+        "label": "자막 등장 1",
+        "kind": "pop",
+        "time": 0.32,
+        "end": 0.48,
+        "offset": 0,
+        "sourceEnd": 0.16,
+        "fadeIn": 0.002,
+        "fadeOut": 0.035,
+        "gainDb": -13,
+        "enabled": true,
+        "manual": true,
+        "assetId": "transition-click",
+        "sourceType": "action",
+        "lane": 1,
+        "candidates": [
+          {
+            "id": 467951,
+            "name": "UI Button Click",
+            "creator": "benzix2",
+            "duration": 0.123356,
+            "license": "CC0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "preview": "https://cdn.freesound.org/previews/467/467951_6769414-hq.mp3",
+            "source": "https://freesound.org/people/benzix2/sounds/467951/"
+          }
+        ],
+        "sound": {
+          "id": 467951,
+          "name": "UI Button Click",
+          "creator": "benzix2",
+          "duration": 0.123356,
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "preview": "https://cdn.freesound.org/previews/467/467951_6769414-hq.mp3",
+          "source": "https://freesound.org/people/benzix2/sounds/467951/"
+        },
+        "reason": "예시 영상의 한글 자막 등장에 맞춘 저장된 편집 예시입니다."
+      },
+      "audio": "transition-click.wav"
+    },
+    {
+      "event": {
+        "id": "transition-text-1",
+        "label": "자막 등장 2",
+        "kind": "pop",
+        "time": 3.32,
+        "end": 3.48,
+        "offset": 0,
+        "sourceEnd": 0.16,
+        "fadeIn": 0.002,
+        "fadeOut": 0.035,
+        "gainDb": -13,
+        "enabled": true,
+        "manual": true,
+        "assetId": "transition-click",
+        "sourceType": "action",
+        "lane": 1,
+        "candidates": [
+          {
+            "id": 467951,
+            "name": "UI Button Click",
+            "creator": "benzix2",
+            "duration": 0.123356,
+            "license": "CC0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "preview": "https://cdn.freesound.org/previews/467/467951_6769414-hq.mp3",
+            "source": "https://freesound.org/people/benzix2/sounds/467951/"
+          }
+        ],
+        "sound": {
+          "id": 467951,
+          "name": "UI Button Click",
+          "creator": "benzix2",
+          "duration": 0.123356,
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "preview": "https://cdn.freesound.org/previews/467/467951_6769414-hq.mp3",
+          "source": "https://freesound.org/people/benzix2/sounds/467951/"
+        },
+        "reason": "예시 영상의 한글 자막 등장에 맞춘 저장된 편집 예시입니다."
+      },
+      "audio": "transition-click.wav"
+    },
+    {
+      "event": {
+        "id": "transition-text-2",
+        "label": "자막 등장 3",
+        "kind": "pop",
+        "time": 6.32,
+        "end": 6.48,
+        "offset": 0,
+        "sourceEnd": 0.16,
+        "fadeIn": 0.002,
+        "fadeOut": 0.035,
+        "gainDb": -13,
+        "enabled": true,
+        "manual": true,
+        "assetId": "transition-click",
+        "sourceType": "action",
+        "lane": 1,
+        "candidates": [
+          {
+            "id": 467951,
+            "name": "UI Button Click",
+            "creator": "benzix2",
+            "duration": 0.123356,
+            "license": "CC0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "preview": "https://cdn.freesound.org/previews/467/467951_6769414-hq.mp3",
+            "source": "https://freesound.org/people/benzix2/sounds/467951/"
+          }
+        ],
+        "sound": {
+          "id": 467951,
+          "name": "UI Button Click",
+          "creator": "benzix2",
+          "duration": 0.123356,
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "preview": "https://cdn.freesound.org/previews/467/467951_6769414-hq.mp3",
+          "source": "https://freesound.org/people/benzix2/sounds/467951/"
+        },
+        "reason": "예시 영상의 한글 자막 등장에 맞춘 저장된 편집 예시입니다."
+      },
+      "audio": "transition-click.wav"
+    },
+    {
+      "event": {
+        "id": "transition-text-3",
+        "label": "자막 등장 4",
+        "kind": "pop",
+        "time": 9.32,
+        "end": 9.48,
+        "offset": 0,
+        "sourceEnd": 0.16,
+        "fadeIn": 0.002,
+        "fadeOut": 0.035,
+        "gainDb": -13,
+        "enabled": true,
+        "manual": true,
+        "assetId": "transition-click",
+        "sourceType": "action",
+        "lane": 1,
+        "candidates": [
+          {
+            "id": 467951,
+            "name": "UI Button Click",
+            "creator": "benzix2",
+            "duration": 0.123356,
+            "license": "CC0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "preview": "https://cdn.freesound.org/previews/467/467951_6769414-hq.mp3",
+            "source": "https://freesound.org/people/benzix2/sounds/467951/"
+          }
+        ],
+        "sound": {
+          "id": 467951,
+          "name": "UI Button Click",
+          "creator": "benzix2",
+          "duration": 0.123356,
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "preview": "https://cdn.freesound.org/previews/467/467951_6769414-hq.mp3",
+          "source": "https://freesound.org/people/benzix2/sounds/467951/"
+        },
+        "reason": "예시 영상의 한글 자막 등장에 맞춘 저장된 편집 예시입니다."
+      },
+      "audio": "transition-click.wav"
+    }
+  ]
+}
