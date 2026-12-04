@@ -39,6 +39,7 @@ export async function analyseActions(file,duration,signal,update){
    if(matches.length){const candidate=matches.sort((a,b)=>Math.abs(a.time-event.time)-Math.abs(b.time-event.time))[0];candidate.id=event.id;candidate.timing='focused';events[i]=candidate;refined++;}
   }catch(e){if(signal.aborted)throw e;warning=(warning?warning+' ':'')+'일부 시점 재확인을 마치지 못해 검토가 필요해요.';break;}
  }
+ let contactsChecked=0;for(const e of events){if(!['door_close','object_place'].includes(e.kind)||e.timing!=='focused'||!e.syncPoints.length||contactsChecked>=6)continue;contactsChecked++;try{update('접촉 프레임 대조 '+contactsChecked+' · '+e.label);const {refineContact}=await import('./contact-frames.mjs'),result=await refineContact(file,e,duration,signal);if(signal.aborted)throw new DOMException('취소했어요.','AbortError');globalThis.DeullimContacts.apply(e,result);}catch(err){if(signal.aborted)throw err;e.contactRefinement={ok:false,reason:'접촉 프레임 대조를 마치지 못해 AI 추정 시점을 유지했어요.'};}}
  for(const e of events){if(['door_close','object_place'].includes(e.kind)&&(!e.syncPoints.length||e.timing!=='focused')){e.enabled=false;e.timingNote='접촉 시점이 불확실해 자동 배치하지 않았어요. 타임라인에서 확인해 주세요.';}if(e.kind==='footsteps'&&!e.syncPoints.length){e.enabled=false;e.timingNote='발 접촉 시점을 확인하지 못해 자동 배치하지 않았어요.';}}
  return {events:events.slice(0,80),summary:summaries.join(' '),completed,total,refined,warning};
 }

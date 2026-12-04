@@ -33,7 +33,7 @@ globalThis.DeullimFoleySync=(()=>{
   const actionEnd=opening?Math.max(event.end,target+.08):Math.min(duration,target+(event.kind==='door_close'?1.2:.8)),rawEnd=Math.min(duration,actionEnd,start+sourceEnd-offset),end=Math.max(start+1/fps,Math.floor(rawEnd*fps+1e-7)/fps);
   if(rawEnd-start<.035||offset>=profile.duration)return fail('동작에 맞춰 사용할 수 있는 음원 구간이 너무 짧아요.');
   const fadeIn=opening?Math.min(.025,(end-start)*.12):Math.min(.002,Math.max(0,(target-start)*.5)),fadeOut=Math.min(opening?.08:.04,(end-start)*.2);
-  return {ok:true,time:start,end:Math.min(duration,end),offset,sourceEnd,fadeIn,fadeOut,syncEdit:{version:1,kind:event.kind,anchorType:opening?'motion-start':'contact',targetTime:target,sourceAnchor,sourceOffset:offset,sourceEnd,outputStart:start,outputEnd:Math.min(duration,end),fps,alignmentErrorMs:1000*(start+sourceAnchor-offset-target),method:profile.method,status:manual?'manual':'automatic',note:opening?'문이 움직이기 시작하는 시점에 지속 소리 시작을 맞췄어요.':'접촉 시점에 음원의 타격점을 맞췄어요.'}};
+  return {ok:true,time:start,end:Math.min(duration,end),offset,sourceEnd,fadeIn,fadeOut,syncEdit:{version:2,contactRefinement:event.contactRefinement,kind:event.kind,anchorType:opening?'motion-start':'contact',targetTime:target,sourceAnchor,sourceOffset:offset,sourceEnd,outputStart:start,outputEnd:Math.min(duration,end),fps,alignmentErrorMs:1000*(start+sourceAnchor-offset-target),method:profile.method,status:manual?'manual':'automatic',note:opening?'문이 움직이기 시작하는 시점에 지속 소리 시작을 맞췄어요.':'접촉 시점에 음원의 타격점을 맞췄어요.'}};
  }
  return {inspect,plan,supported:kind=>supported.has(kind)};
 })();

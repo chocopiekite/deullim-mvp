@@ -1,0 +1,10 @@
+import {Input,ALL_FORMATS,BlobSource,VideoSampleSink} from './vendor/mediabunny.mjs';
+import './contact-refine.js';
+export async function refineContact(file,event,duration,signal,update=()=>{}){
+ const contacts=(event.syncPoints||[]).filter(Number.isFinite),guess=event.kind==='door_close'?contacts.at(-1):contacts[0];if(!['door_close','object_place'].includes(event.kind)||!Number.isFinite(guess))return {ok:false,reason:'접촉 시점 후보가 없어요.'};
+ const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS});try{const track=await input.getPrimaryVideoTrack();if(!track||!await track.canDecode())return {ok:false,reason:'이 브라우저에서 접촉 프레임을 읽지 못해 AI 추정 시점을 유지했어요.',originalTime:guess};
+  const stats=await track.computePacketStats(100),fps=Math.max(12,Math.min(60,Math.round(stats.averagePacketRate||30))),start=Math.max(0,guess-3,Math.min(event.time-1.3,guess-1.7)),end=Math.min(duration,Math.max(event.end+.8,guess+1.1),start+5),displayWidth=await track.getDisplayWidth(),displayHeight=await track.getDisplayHeight(),scale=Math.min(1,640/Math.max(displayWidth,displayHeight)),w=Math.max(16,Math.round(displayWidth*scale)),h=Math.max(16,Math.round(displayHeight*scale)),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const c=canvas.getContext('2d',{willReadFrequently:true}),sink=new VideoSampleSink(track),times=Array.from({length:Math.floor((end-start)*fps)},(_,i)=>start+i/fps),frames=[];let count=0;
+  for await(const sample of sink.samplesAtTimestamps(times)){if(signal?.aborted)throw new DOMException('취소했어요.','AbortError');if(!sample)throw Error('접촉 프레임을 읽지 못했어요.');try{sample.draw(c,0,0,w,h);const rgba=c.getImageData(0,0,w,h).data,gray=new Uint8Array(w*h);for(let p=0;p<gray.length;p++)gray[p]=Math.round(.299*rgba[p*4]+.587*rgba[p*4+1]+.114*rgba[p*4+2]);frames.push(gray);}finally{sample.close();}if(++count%12===0){update(Math.round(count/times.length*100));await new Promise(r=>setTimeout(r,0));}}
+  if(signal?.aborted)throw new DOMException('취소했어요.','AbortError');const result=DeullimContacts.refine(frames,w,h,{start,fps,kind:event.kind,guess});return {...result,windowStart:start,windowEnd:end};
+ }finally{input.dispose();}
+}
