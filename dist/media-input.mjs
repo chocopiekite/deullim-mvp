@@ -20,3 +20,5 @@ export async function readAudio(file,ctx,seconds,onProgress,isCancelled){
   if(!count)throw Error('읽을 수 있는 오디오가 없어요.');return {buffer:out,reader:'오디오 분할 읽기'};
  }finally{input.dispose();}
 }
+
+export async function readFrameRate(file){const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS});try{const track=await input.getPrimaryVideoTrack();if(!track)return 30;const stats=await track.computePacketStats(120),n=stats.averagePacketRate,rates=[23.976,24,25,29.97,30,50,59.94,60];return Number.isFinite(n)&&n>10&&n<121?rates.reduce((a,b)=>Math.abs(n-a)<Math.abs(n-b)?a:b):30;}finally{input.dispose();}}

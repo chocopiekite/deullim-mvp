@@ -1,0 +1,169 @@
+{
+  "note": "실사 시험용 사본의 원래 소리를 빼고 저장된 AI 분석 결과에 CC0 효과음을 편집·배치한 예시예요. 표시선은 AI 추정 시점이며, 더블클릭 후 1프레임씩 조절해 보세요.",
+  "events": [
+    {
+      "event": {
+        "kind": "door_open",
+        "label": "금속 방문 열기",
+        "start": 0.5,
+        "end": 3.5,
+        "confidence": 0.9,
+        "reason": "화면에서 남성이 손잡이를 잡고 검은색 금속 문이 오른쪽으로 서서히 열리는 것이 명확히 보입니다. 문 패널의 움직임이 0.5초부터 시작되어 3.5초까지 계속됩니다.",
+        "alreadyAudible": false,
+        "searchQuery": "metal door open creak",
+        "material": "metal",
+        "materialConfidence": 0.9,
+        "objectType": "room door",
+        "actor": "human",
+        "perspective": "mid",
+        "intensity": "normal",
+        "syncPoints": [
+          0.5,
+          1,
+          2,
+          3
+        ],
+        "query": "metal door open creak",
+        "time": 0.5,
+        "id": "sync-door_open",
+        "assetId": "sync-door_open",
+        "sourceType": "action",
+        "timing": "focused",
+        "enabled": true,
+        "gainDb": -15,
+        "lane": 0,
+        "candidates": [
+          {
+            "id": 530126,
+            "name": "Ungreased Door Hinges Creak.wav",
+            "creator": "FullMetalJedi",
+            "source": "https://freesound.org/people/FullMetalJedi/sounds/530126/",
+            "preview": "https://cdn.freesound.org/previews/530/530126_6035865-hq.mp3",
+            "license": "CC0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "duration": 6.07487
+          }
+        ],
+        "sound": {
+          "id": 530126,
+          "name": "Ungreased Door Hinges Creak.wav",
+          "creator": "FullMetalJedi",
+          "source": "https://freesound.org/people/FullMetalJedi/sounds/530126/",
+          "preview": "https://cdn.freesound.org/previews/530/530126_6035865-hq.mp3",
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "duration": 6.07487
+        }
+      },
+      "audio": "sync-door_open.wav"
+    },
+    {
+      "event": {
+        "kind": "door_close",
+        "label": "금속 방문 닫기",
+        "start": 0.5,
+        "end": 9,
+        "confidence": 0.9,
+        "reason": "화면에서 남성이 손잡이를 잡고 무거운 금속 문 패널을 오른쪽에서 왼쪽으로 밀어 닫는 동작이 명확히 보입니다. 문이 완전히 닫히면서 화면이 어두워집니다.",
+        "alreadyAudible": false,
+        "searchQuery": "metal door close",
+        "material": "metal",
+        "materialConfidence": 0.9,
+        "objectType": "room door",
+        "actor": "human",
+        "perspective": "mid",
+        "intensity": "normal",
+        "syncPoints": [
+          6.6,
+          7.5,
+          8.5
+        ],
+        "query": "metal door close",
+        "time": 6.5,
+        "id": "sync-door_close",
+        "assetId": "sync-door_close",
+        "sourceType": "action",
+        "timing": "focused",
+        "enabled": true,
+        "gainDb": -15,
+        "lane": 0,
+        "candidates": [
+          {
+            "id": 334682,
+            "name": "Metal Shed Door Close 2",
+            "creator": "Yoyodaman234",
+            "source": "https://freesound.org/people/Yoyodaman234/sounds/334682/",
+            "preview": "https://cdn.freesound.org/previews/334/334682_2792951-hq.mp3",
+            "license": "CC0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "duration": 11.4876
+          }
+        ],
+        "sound": {
+          "id": 334682,
+          "name": "Metal Shed Door Close 2",
+          "creator": "Yoyodaman234",
+          "source": "https://freesound.org/people/Yoyodaman234/sounds/334682/",
+          "preview": "https://cdn.freesound.org/previews/334/334682_2792951-hq.mp3",
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "duration": 11.4876
+        }
+      },
+      "audio": "sync-door_close.wav"
+    },
+    {
+      "event": {
+        "kind": "object_place",
+        "label": "와인잔 테이블에 내려놓기",
+        "start": 0.8,
+        "end": 16.060000000000002,
+        "confidence": 0.9,
+        "reason": "손이 와인잔을 들고 테이블 위로 이동하여 2초경에 잔을 내려놓는 모습이 명확히 보입니다. 유리 재질과 테이블 접촉 순간이 시각적으로 확인됩니다.",
+        "alreadyAudible": false,
+        "searchQuery": "glass wine glass placed on table",
+        "material": "glass",
+        "materialConfidence": 0.9,
+        "objectType": "wine glass",
+        "actor": "human",
+        "perspective": "mid",
+        "intensity": "gentle",
+        "syncPoints": [
+          15.760000000000002
+        ],
+        "query": "glass wine glass placed on table",
+        "time": 14.360000000000001,
+        "id": "sync-object_place",
+        "assetId": "sync-object_place",
+        "sourceType": "action",
+        "timing": "focused",
+        "enabled": true,
+        "gainDb": -18,
+        "lane": 1,
+        "candidates": [
+          {
+            "id": 171939,
+            "name": "Put Down Glass Object.flac",
+            "creator": "qubodup",
+            "source": "https://freesound.org/people/qubodup/sounds/171939/",
+            "preview": "https://cdn.freesound.org/previews/171/171939_71257-hq.mp3",
+            "license": "CC0",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "duration": 1
+          }
+        ],
+        "sound": {
+          "id": 171939,
+          "name": "Put Down Glass Object.flac",
+          "creator": "qubodup",
+          "source": "https://freesound.org/people/qubodup/sounds/171939/",
+          "preview": "https://cdn.freesound.org/previews/171/171939_71257-hq.mp3",
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "duration": 1
+        }
+      },
+      "audio": "sync-object_place.wav"
+    }
+  ]
+}

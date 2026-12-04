@@ -1,0 +1,30 @@
+들림 · 문/물건 싱크 편집 실사 예시 (2026-12-04)
+
+영상 A (0–9.56초):
+IDRIJA ANTHONY`S SHAFT; OPENING AND CLOSING THE DOOR TO THE MINE
+Sounds of Changes, CC BY 3.0
+https://commons.wikimedia.org/wiki/File:IDRIJA_ANTHONY%60S_SHAFT;_OPENING_AND_CLOSING_THE_DOOR_TO_THE_MINE.webm
+https://creativecommons.org/licenses/by/3.0/
+
+영상 B (9.56초 이후):
+Putting an Empty Wine Glass on the Table
+cottonbro studio, Pexels License
+https://www.pexels.com/video/putting-an-empty-wine-glass-on-the-table-6722763/
+https://www.pexels.com/license/
+
+변경: 640×360 리사이즈/여백, 25fps로 연결, 원래 소리를 제거하고 무음 오디오 트랙 추가.
+이 사본은 효과음 편집 작동 확인을 위한 예시이며, 원래 영상의 음질 개선 비교가 아닙니다.
+영상마다 위 원래 라이선스가 적용됩니다. 전체 영상에 단일 CC 라이선스를 부여하지 않습니다.
+
+추가 효과음 (각각 CC0, Freesound):
+Ungreased Door Hinges Creak.wav — FullMetalJedi
+https://freesound.org/people/FullMetalJedi/sounds/530126/
+Metal Shed Door Close 2 — Yoyodaman234
+https://freesound.org/people/Yoyodaman234/sounds/334682/
+Put Down Glass Object.flac — qubodup
+https://freesound.org/people/qubodup/sounds/171939/
+https://creativecommons.org/publicdomain/zero/1.0/
+변경: 모노/48kHz, 피크 정규화. 재생 시 에너지 기준 구간 트림·게인·페이드 적용.
+
+저장된 TwelveLabs 분석 시점은 추정치입니다. 음원 타격점은 이 기준점에 맞추며,
+영상의 실제 접촉 시점과는 오차가 있을 수 있어 타임라인에서 프레임 조절이 필요합니다.
