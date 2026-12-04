@@ -1,0 +1,10 @@
+Cat opening door — Astropulse
+Source: https://commons.wikimedia.org/wiki/File:Cat_opening_door.webm
+Original license: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Modifications for Deullim action-demo.mp4: resized to 360x640, H.264 encoding, original audio removed to test missing-Foley placement. This derivative and any distributed mix of this demo remain CC BY-SA 4.0. No endorsement implied. Additional sound credits are shown per event and in the diagnostic JSON; Freesound sources are CC0.
+
+foley-demo.mp4 retains the original picture and audio content, resized to 360x640 and converted to H.264/AAC. CC BY-SA 4.0 derivative. Its comparison additionally uses:
+Sound: dorm door opening.wav by pagancow
+Source: https://freesound.org/people/pagancow/sounds/15419/
+License: CC0 https://creativecommons.org/publicdomain/zero/1.0/
+Changes: preview decoded, leading silence trimmed, peak normalized, mixed at the focused estimated door-opening onset. The preset is a saved verification result, not a new live AI analysis.

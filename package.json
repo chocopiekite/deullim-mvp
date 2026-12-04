@@ -1,0 +1,17 @@
+{
+  "name": "scenesound-shorts-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "npm test && npm run build"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.19.2",
+    "@jitsi/rnnoise-wasm": "0.2.1",
+    "mediabunny": "1.66.5"
+  }
+}

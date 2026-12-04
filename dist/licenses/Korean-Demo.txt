@@ -1,0 +1,5 @@
+WIKITONGUES: Hanbid speaking Korean
+Author: Wikitongues, Teddy Nee
+Source: https://commons.wikimedia.org/wiki/File:WIKITONGUES-_Hanbid_speaking_Korean.webm
+License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Changes: first 20 seconds excerpt, picture resized to 640 pixels wide, H.264/AAC conversion. The original picture and audio content are retained. Derivative distributed under CC BY-SA 4.0. No endorsement implied.
