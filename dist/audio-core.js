@@ -40,7 +40,7 @@ globalThis.DeullimCore=(()=>{
   let previous=null;for(let i=0;i<gains.length;i++){if(gains[i]!==null)previous=gains[i];else if(previous!==null)gains[i]=previous;}
   let next=0;for(let i=gains.length-1;i>=0;i--){if(gains[i]!==null)next=gains[i];else gains[i]=next;}
   // Noise-like pauses must not inherit a large boost from a neighbouring quiet word.
-  if(reference)for(let j=0;j<gains.length;j++){const f=reference.frames[j];if(f&&(f.quiet||reference.noiseRejected?.[j]))gains[j]=Math.min(0,gains[j])+Math.max(0,gains[j])*(reference.speechSupport?.[j]||0);}
+  if(reference)for(let j=0;j<gains.length;j++){const f=reference.frames[j];if(f&&(f.quiet||reference.noiseRejected?.[j]))gains[j]=Math.min(0,gains[j])+Math.max(0,gains[j])*(reference.noiseRejected?.[j]?0:(reference.speechSupport?.[j]||0));}
   let env=gains[0],peak=0;
   for(let i=0;i<out[0].length;i++){const t=i/sr/.1-.5,k=Math.max(0,Math.floor(t)),u=clamp(t-k,0,1),goal=gains[Math.min(k,gains.length-1)]*(1-u)+gains[Math.min(k+1,gains.length-1)]*u;
    env+=(goal-env)*(1-Math.exp(-1/(sr*(preserve?.15:.045))));const gain=10**(env/20);for(const c of out){c[i]*=gain;peak=Math.max(peak,Math.abs(c[i]));}}
@@ -106,9 +106,15 @@ globalThis.DeullimCore=(()=>{
   // Only extend gentler spectral processing where retained energy or contrast supports
   // a real soft detail. A VAD hangover over stationary noise is not enough.
   const details=Float32Array.from(support,(v,j)=>v*clamp(Math.max(ratios[j]/.4,contrasts[j]),0,1));
-  let blend=.08;
-  for(let i=0;i<out[0].length;i++){const j=Math.min(count-1,Math.floor(i/step)),loss=clamp((.45-ratios[j])/.45,0,1),protectedDry=Math.min(.23+.4*loss+.1*(1-strength)+.15*details[j],.24+.4*Math.max(contrasts[j],support[j])+.15*details[j]),goal=.08+mask[j]*(protectedDry-.08);blend+=(goal-blend)*(1-Math.exp(-1/(sr*(goal>blend?.015:.12))));for(let k=0;k<out.length;k++)out[k][i]=out[k][i]*(1-blend)+original[k][i]*blend;}
-  const dryFrames=frames(drySignal,sr,probs),wetFrames=frames(wetSignal,sr,probs);out.speechDetails=details;out.speechSupport=dryFrames.map((f,j)=>support[Math.min(count-1,j*5+2)]);out.noiseRejected=dryFrames.map((f,j)=>Number.isFinite(room)&&f.db<room+12&&wetFrames[j].db-f.db < -10&&out.speechSupport[j]<.5);return out;
+  // Prefer the source for short, supported low-energy syllables between reliable
+  // voice anchors. The VAD alone cannot open this path over distant pause noise.
+  const supported=speechProtection(probs,count,.02,.12,.12),fragile=Float32Array.from(support,(v,j)=>{const lo=Math.max(0,Math.floor((j*.02-.08)/.032)),hi=Math.min(probs.length,Math.ceil((j*.02+.08)/.032)),pp=probs.slice(lo,hi),p=pp.reduce((a,b)=>a+b,0)/Math.max(1,pp.length);return v>.5&&supported[j]>.5&&p>.15?clamp((.65-ratios[j])/.45,0,1)*v:0;});
+  // Keep a short trailing breath guard; do not reopen stationary room noise
+  // solely because speech will start shortly. Confident quiet rejections must
+  // also avoid inheriting the following word's positive levelling gain.
+  let blend=.08,lastSpeech=-1e9;
+  for(let i=0;i<out[0].length;i++){const j=Math.min(count-1,Math.floor(i/step)),p=probs[Math.min(probs.length-1,Math.floor(j*.02/.032))]||0;if(p>.15)lastSpeech=j;const loss=clamp((.45-ratios[j])/.45,0,1),protectedDry=Math.min(.23+.4*loss+.1*(1-strength)+.15*details[j],.24+.4*Math.max(contrasts[j],support[j])+.15*details[j]),roomLike=contrasts[j]<.25&&ratios[j]<.15&&p<.08&&j-lastSpeech>15,goal=roomLike?.08:Math.max(.08+mask[j]*(protectedDry-.08),.86*fragile[j]);blend+=(goal-blend)*(1-Math.exp(-1/(sr*(goal>blend?.015:.12))));for(let k=0;k<out.length;k++)out[k][i]=out[k][i]*(1-blend)+original[k][i]*blend;}
+  const dryFrames=frames(drySignal,sr,probs),wetFrames=frames(wetSignal,sr,probs);out.speechDetails=Float32Array.from(details,(v,j)=>Math.max(v,fragile[j]));out.speechSupport=dryFrames.map((f,j)=>support[Math.min(count-1,j*5+2)]);out.noiseRejected=dryFrames.map((f,j)=>f.quiet&&Number.isFinite(room)&&f.db<room+6&&wetFrames[j].db-f.db < -16&&Math.max(...out.speechDetails.slice(j*5,j*5+5))<.35);return out;
  }
  function qualityCheck(original,processed,sr,probs,before,after){let peak=0;for(const c of processed)for(const v of c)peak=Math.max(peak,Math.abs(v));const referenceDelta=(after.metrics.voiceMedian??0)-(before.metrics.voiceMedian??0),voice=before.frames.filter(f=>f.voice&&f.db>-60);const runs=merge(before.frames.filter(f=>f.voice).map(f=>({start:f.start,end:f.end})),.15),reviewRegions=runs.filter(r=>r.end-r.start>.3&&r.end<original[0].length/sr-.2).slice(0,3).map(r=>({start:Math.max(0,r.end-.35),end:Math.min(original[0].length/sr,r.end+.65)}));let attenuated=0;for(const f of voice){const i=Math.round(f.start/.1),next=after.frames[i];if(next&&next.db-f.db-referenceDelta < -12)attenuated++;}return {speechSpreadBefore:before.metrics.spread,speechSpreadAfter:after.metrics.spread,backgroundBefore:before.metrics.noiseMedian,backgroundAfter:after.metrics.noiseMedian,samplePeakDbfs:db(peak),durationPreserved:original[0].length===processed[0].length,reviewRegions,voiceAttenuationFraction:voice.length?attenuated/voice.length:null,note:'RMS·샘플 피크 점검이며 LUFS·트루피크·발음 명료도 평가가 아닙니다.'};}
  function improve(channels,sr,probs,before,options){let out=channels.map(c=>c.slice()),noiseApplied=false;const amount=options.strength??.9,levelReference=channels.noiseRejected?{...before,noiseRejected:channels.noiseRejected,speechSupport:channels.speechSupport}:before;
