@@ -21,3 +21,14 @@ test('anticipating speech does not reopen stationary noise rejected by the denoi
  for(let i=0;i<n;i++){const t=i/rate;dry[i]=.003*Math.sin(i*1.37);wet[i]=dry[i]*.003;if(t>=2&&t<2.6){dry[i]+=.1*Math.sin(i*.03);wet[i]=dry[i]*.9;p[Math.floor(t/.032)]=.99;}}
  const out=C.protectSpeech([dry],[wet],rate,p,.95),energy=(x,a,b)=>x.slice(a*rate,b*rate).reduce((s,v)=>s+v*v,0);assert.ok(energy(out[0],1.85,1.95)/energy(out[0],1.5,1.6)<1.1);assert.ok(out.noiseRejected[18]);
 });
+test('continuous natural path preserves a rejected soft ending and breath without a VAD gate',()=>{
+ const rate=48000,dry=new Float32Array(rate*5),wet=new Float32Array(dry.length),p=Array(Math.ceil(5/.032)).fill(.001);
+ for(let i=0;i<dry.length;i++){const t=i/rate;dry[i]=.002*Math.sin(i*1.37);wet[i]=dry[i]*.001;if(t>=1&&t<2){dry[i]+=.08*Math.sin(i*.03);wet[i]=dry[i]*.95;p[Math.floor(t/.032)]=.99;}if(t>=2&&t<2.25){dry[i]+=.004*Math.sin(i*.04);p[Math.floor(t/.032)]=.2;}if(t>=2.25&&t<2.6)dry[i]+=.003*Math.sin(i*.91);}
+ const original=dry.slice(),mix=C.naturalSpeechMix([dry,Float32Array.from(dry,v=>v*.4)],[wet,Float32Array.from(wet,v=>v*.4)],.55),before=C.analyse(dry,rate,p),out=C.improve(mix,rate,p,before,{noise:false,residual:true,preserveSpeech:true,level:false,strength:.55}),energy=(x,a,b)=>x.slice(a*rate,b*rate).reduce((n,v)=>n+v*v,0);
+ for(const [a,b]of [[2.05,2.2],[2.3,2.5]])assert.ok(C.db(Math.sqrt(energy(out.channels[0],a,b)/energy(dry,a,b)))>-3.2);
+ const room=(a,b)=>Math.sqrt(energy(out.channels[0],a,b)/(b-a));assert.ok(Math.abs(C.db(room(.75,.85)/room(.4,.5)))<.1);assert.equal(out.pauseApplied,false);assert.deepEqual(dry,original);for(let i=0;i<dry.length;i+=113)assert.ok(Math.abs(out.channels[1][i]-out.channels[0][i]*.4)<1e-7);
+});
+test('continuous natural levelling does not drop the room tone at a quiet VAD boundary',()=>{
+ const rate=48000,x=new Float32Array(rate*5),p=Array(Math.ceil(5/.032)).fill(.001);for(let i=0;i<x.length;i++){const t=i/rate;x[i]=.002*Math.sin(i*1.37);if(t>=1&&t<2||t>=3&&t<4){x[i]+=(t<2?.03:.12)*Math.sin(i*.03);p[Math.floor(t/.032)]=.99;}}
+ const mix=C.naturalSpeechMix([x],[x],.55),before=C.analyse(x,rate,p),out=C.improve(mix,rate,p,before,{noise:false,residual:true,preserveSpeech:true,level:true,strength:.55}).channels[0],g=[];for(let i=rate*2.1;i<rate*2.8;i+=48)if(Math.abs(x[i])>1e-5)g.push(C.db(Math.abs(out[i]/x[i])));assert.ok(Math.max(...g)-Math.min(...g)<2);assert.ok(g.every(Number.isFinite));
+});

@@ -32,18 +32,18 @@ globalThis.DeullimCore=(()=>{
  }
  // Shared stereo gain, speech-only analysis and interpolated 100ms controls.
  // Quiet gaps inherit the closest speech gain rather than being normalized as speech.
- function levelDialogue(channels,sr,probs,amount=.9,preserve=false,reference=null){
+ function levelDialogue(channels,sr,probs,amount=.9,preserve=false,reference=null,continuous=false){
   const out=channels.map(c=>c.slice()),f=frames(mono(out),sr,probs),levels=[];
   for(let j=0;j<f.length;j++){const radius=preserve?4:2,z=f.slice(Math.max(0,j-radius),Math.min(f.length,j+radius+1)).filter(a=>a.voice&&a.db>-60);levels.push(z.length>=2?db(Math.sqrt(z.reduce((n,a)=>n+a.rms*a.rms,0)/z.length)):null);}
   const valid=levels.filter(v=>v!==null);if(!valid.length)return out;
-  const target=-22,gains=levels.map(v=>v===null?null:clamp((target-v)*(.7+.3*amount),-18,18));
+  const target=-22,middle=quantile(valid,.5),base=clamp(target-middle,-18,18),gains=levels.map(v=>v===null?null:continuous?clamp(base+clamp((middle-v)*.35,-2,2),-18,18):clamp((target-v)*(.7+.3*amount),-18,18));
   let previous=null;for(let i=0;i<gains.length;i++){if(gains[i]!==null)previous=gains[i];else if(previous!==null)gains[i]=previous;}
   let next=0;for(let i=gains.length-1;i>=0;i--){if(gains[i]!==null)next=gains[i];else gains[i]=next;}
   // Noise-like pauses must not inherit a large boost from a neighbouring quiet word.
-  if(reference)for(let j=0;j<gains.length;j++){const f=reference.frames[j];if(f&&(f.quiet||reference.noiseRejected?.[j]))gains[j]=Math.min(0,gains[j])+Math.max(0,gains[j])*(reference.noiseRejected?.[j]?0:(reference.speechSupport?.[j]||0));}
+  if(reference&&!continuous)for(let j=0;j<gains.length;j++){const f=reference.frames[j];if(f&&(f.quiet||reference.noiseRejected?.[j]))gains[j]=Math.min(0,gains[j])+Math.max(0,gains[j])*(reference.noiseRejected?.[j]?0:(reference.speechSupport?.[j]||0));}
   let env=gains[0],peak=0;
   for(let i=0;i<out[0].length;i++){const t=i/sr/.1-.5,k=Math.max(0,Math.floor(t)),u=clamp(t-k,0,1),goal=gains[Math.min(k,gains.length-1)]*(1-u)+gains[Math.min(k+1,gains.length-1)]*u;
-   env+=(goal-env)*(1-Math.exp(-1/(sr*(preserve?.15:.045))));const gain=10**(env/20);for(const c of out){c[i]*=gain;peak=Math.max(peak,Math.abs(c[i]));}}
+   env+=(goal-env)*(1-Math.exp(-1/(sr*(continuous?.45:preserve?.15:.045))));const gain=10**(env/20);for(const c of out){c[i]*=gain;peak=Math.max(peak,Math.abs(c[i]));}}
   // Linked peak limiting with 5ms look-ahead: preserve sample alignment and duration.
   const ahead=Math.max(1,Math.round(sr*.005)),capacity=ahead+2,indices=new Int32Array(capacity),values=new Float32Array(capacity),peaks=new Float32Array(out[0].length);let head=0,tail=0;
   for(let i=out[0].length-1;i>=0;i--){let v=0;for(const c of out)v=Math.max(v,Math.abs(c[i]));while(tail>head&&values[(tail-1)%capacity]<=v)tail--;indices[tail%capacity]=i;values[tail%capacity]=v;tail++;while(tail>head&&indices[head%capacity]>=i+ahead)head++;peaks[i]=values[head%capacity];}
@@ -116,14 +116,21 @@ globalThis.DeullimCore=(()=>{
   for(let i=0;i<out[0].length;i++){const j=Math.min(count-1,Math.floor(i/step)),p=probs[Math.min(probs.length-1,Math.floor(j*.02/.032))]||0;if(p>.15)lastSpeech=j;const loss=clamp((.45-ratios[j])/.45,0,1),protectedDry=Math.min(.23+.4*loss+.1*(1-strength)+.15*details[j],.24+.4*Math.max(contrasts[j],support[j])+.15*details[j]),roomLike=contrasts[j]<.25&&ratios[j]<.15&&p<.08&&j-lastSpeech>15,goal=roomLike?.08:Math.max(.08+mask[j]*(protectedDry-.08),.86*fragile[j]);blend+=(goal-blend)*(1-Math.exp(-1/(sr*(goal>blend?.015:.12))));for(let k=0;k<out.length;k++)out[k][i]=out[k][i]*(1-blend)+original[k][i]*blend;}
   const dryFrames=frames(drySignal,sr,probs),wetFrames=frames(wetSignal,sr,probs);out.speechDetails=Float32Array.from(details,(v,j)=>Math.max(v,fragile[j]));out.speechSupport=dryFrames.map((f,j)=>support[Math.min(count-1,j*5+2)]);out.noiseRejected=dryFrames.map((f,j)=>f.quiet&&Number.isFinite(room)&&f.db<room+6&&wetFrames[j].db-f.db < -16&&Math.max(...out.speechDetails.slice(j*5,j*5+5))<.35);return out;
  }
+ // Natural mode keeps one linked dry/wet ratio for the complete recording.
+ // No VAD-driven switching: quiet breaths retain source and room tone does not
+ // jump when protection opens. Strength controls reduction, not a silence gate.
+ function naturalSpeechMix(original,filtered,strength=.55){
+  const dry=clamp(.82-.2*clamp(strength,0,1),.62,.82),out=original.map((c,k)=>Float32Array.from(c,(v,i)=>v*dry+filtered[k][i]*(1-dry)));
+  out.continuousNatural=true;out.originalMix=dry;return out;
+ }
  function qualityCheck(original,processed,sr,probs,before,after){let peak=0;for(const c of processed)for(const v of c)peak=Math.max(peak,Math.abs(v));const referenceDelta=(after.metrics.voiceMedian??0)-(before.metrics.voiceMedian??0),voice=before.frames.filter(f=>f.voice&&f.db>-60);const runs=merge(before.frames.filter(f=>f.voice).map(f=>({start:f.start,end:f.end})),.15),reviewRegions=runs.filter(r=>r.end-r.start>.3&&r.end<original[0].length/sr-.2).slice(0,3).map(r=>({start:Math.max(0,r.end-.35),end:Math.min(original[0].length/sr,r.end+.65)}));let attenuated=0;for(const f of voice){const i=Math.round(f.start/.1),next=after.frames[i];if(next&&next.db-f.db-referenceDelta < -12)attenuated++;}return {speechSpreadBefore:before.metrics.spread,speechSpreadAfter:after.metrics.spread,backgroundBefore:before.metrics.noiseMedian,backgroundAfter:after.metrics.noiseMedian,samplePeakDbfs:db(peak),durationPreserved:original[0].length===processed[0].length,reviewRegions,voiceAttenuationFraction:voice.length?attenuated/voice.length:null,note:'RMS·샘플 피크 점검이며 LUFS·트루피크·발음 명료도 평가가 아닙니다.'};}
- function improve(channels,sr,probs,before,options){let out=channels.map(c=>c.slice()),noiseApplied=false;const amount=options.strength??.9,levelReference=channels.noiseRejected?{...before,noiseRejected:channels.noiseRejected,speechSupport:channels.speechSupport}:before;
-  if(options.noise||options.residual){out=out.map(x=>{const r=spectralClean(highpass(x,sr),sr,probs,options.residual?amount*(options.preserveSpeech?.3:.75):amount,options.preserveSpeech?.82:0,options.preserveSpeech?channels.speechDetails:null);noiseApplied||=r.applied;return r.data;});}
-  if(options.level)out=levelDialogue(out,sr,probs,amount,options.preserveSpeech,(options.noise||options.residual)?levelReference:null);
-  const pauses=options.noise||options.residual?stabilizePauses(out,sr,probs,amount,options.preserveSpeech?channels.speechSupport:null):null;if(pauses)out=pauses.channels;
+ function improve(channels,sr,probs,before,options){let out=channels.map(c=>c.slice()),noiseApplied=false;const amount=options.strength??.9,continuousNatural=!!channels.continuousNatural&&!!options.preserveSpeech,levelReference=channels.noiseRejected?{...before,noiseRejected:channels.noiseRejected,speechSupport:channels.speechSupport}:before;
+  if((options.noise||options.residual)&&!continuousNatural){out=out.map(x=>{const r=spectralClean(highpass(x,sr),sr,probs,options.residual?amount*(options.preserveSpeech?.3:.75):amount,options.preserveSpeech?.82:0,options.preserveSpeech?channels.speechDetails:null);noiseApplied||=r.applied;return r.data;});}
+  if(options.level)out=levelDialogue(out,sr,probs,amount,options.preserveSpeech,(options.noise||options.residual)?levelReference:null,continuousNatural);
+  const pauses=(options.noise||options.residual)&&!continuousNatural?stabilizePauses(out,sr,probs,amount,options.preserveSpeech?channels.speechSupport:null):null;if(pauses)out=pauses.channels;
   let peak=0;for(const c of out)for(const v of c)peak=Math.max(peak,Math.abs(v));const trim=peak>.89?.89/peak:1;if(trim<1)for(const c of out)for(let i=0;i<c.length;i++)c[i]*=trim;
   return {channels:out,noiseApplied,pauseApplied:!!pauses?.applied,pauseReferenceDbfs:pauses?.referenceDbfs??null,peakTrimDb:db(trim)};
  }
  function wav(ch,sr){const n=ch[0].length,channels=ch.length,bytes=n*channels*3,buffer=new ArrayBuffer(44+bytes),v=new DataView(buffer);const s=(at,t)=>{for(let i=0;i<t.length;i++)v.setUint8(at+i,t.charCodeAt(i));};s(0,'RIFF');v.setUint32(4,36+bytes,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,sr,true);v.setUint32(28,sr*channels*3,true);v.setUint16(32,channels*3,true);v.setUint16(34,24,true);s(36,'data');v.setUint32(40,bytes,true);let at=44;for(let i=0;i<n;i++)for(const c of ch){let q=Math.round(clamp(c[i],-1,1)*8388607);v.setUint8(at++,q&255);v.setUint8(at++,(q>>8)&255);v.setUint8(at++,(q>>16)&255);}return buffer;}
- return {clamp,db,quantile,mono,resample,analyse,improve,levelDialogue,spectralClean,speechProtection,repairImpulses,stabilizePauses,protectSpeech,qualityCheck,wav,fft,flatDamage};
+ return {clamp,db,quantile,mono,resample,analyse,improve,levelDialogue,spectralClean,speechProtection,repairImpulses,stabilizePauses,protectSpeech,naturalSpeechMix,qualityCheck,wav,fft,flatDamage};
 })();
