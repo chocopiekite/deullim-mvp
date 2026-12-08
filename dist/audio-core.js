@@ -119,7 +119,7 @@ globalThis.DeullimCore=(()=>{
  // Natural mode keeps one linked dry/wet ratio for the complete recording.
  // No VAD-driven switching: quiet breaths retain source and room tone does not
  // jump when protection opens. Strength controls reduction, not a silence gate.
- function naturalSpeechMix(original,filtered,strength=.55){
+ function naturalSpeechMix(original,filtered,strength=.85){
   const dry=clamp(.82-.2*clamp(strength,0,1),.62,.82),out=original.map((c,k)=>Float32Array.from(c,(v,i)=>v*dry+filtered[k][i]*(1-dry)));
   out.continuousNatural=true;out.originalMix=dry;return out;
  }

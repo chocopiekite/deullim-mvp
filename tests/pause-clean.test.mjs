@@ -32,3 +32,7 @@ test('continuous natural levelling does not drop the room tone at a quiet VAD bo
  const rate=48000,x=new Float32Array(rate*5),p=Array(Math.ceil(5/.032)).fill(.001);for(let i=0;i<x.length;i++){const t=i/rate;x[i]=.002*Math.sin(i*1.37);if(t>=1&&t<2||t>=3&&t<4){x[i]+=(t<2?.03:.12)*Math.sin(i*.03);p[Math.floor(t/.032)]=.99;}}
  const mix=C.naturalSpeechMix([x],[x],.55),before=C.analyse(x,rate,p),out=C.improve(mix,rate,p,before,{noise:false,residual:true,preserveSpeech:true,level:true,strength:.55}).channels[0],g=[];for(let i=rate*2.1;i<rate*2.8;i+=48)if(Math.abs(x[i])>1e-5)g.push(C.db(Math.abs(out[i]/x[i])));assert.ok(Math.max(...g)-Math.min(...g)<2);assert.ok(g.every(Number.isFinite));
 });
+test('small continuous noise increase retains model-preserved voice and keeps rejected breaths audible',()=>{
+ const sr=48000,dry=new Float32Array(sr*3),filtered=new Float32Array(dry.length);for(let i=0;i<dry.length;i++){const t=i/sr;dry[i]=.004*Math.sin(i*1.37);if(t>=1&&t<1.7){dry[i]+=.08*Math.sin(i*.03);filtered[i]=dry[i];}if(t>=1.7&&t<2)dry[i]+=.003*Math.sin(i*.91);}
+ const copy=dry.slice(),a=C.naturalSpeechMix([dry],[filtered],.55)[0],b=C.naturalSpeechMix([dry],[filtered],.85)[0],rms=(x,lo,hi)=>Math.sqrt(x.slice(lo*sr,hi*sr).reduce((s,v)=>s+v*v,0)/((hi-lo)*sr));const noiseDelta=C.db(rms(b,.2,.5)/rms(a,.2,.5));assert.ok(noiseDelta<-.6&&noiseDelta>-1.2);assert.ok(Math.abs(C.db(rms(b,1.2,1.5)/rms(a,1.2,1.5)))<.01);assert.ok(C.db(rms(b,1.75,1.95)/rms(dry,1.75,1.95))>-4);assert.deepEqual(dry,copy);
+});
