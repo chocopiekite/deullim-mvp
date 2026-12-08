@@ -2,8 +2,8 @@
 // Keep the existing players, timeline and controls; move their DOM nodes once.
 const studioSide=element('div',undefined,'studio-side'),studioTransport=preview.querySelector('.transport'),studioWave=preview.querySelector('.wave-wrap');
 preview.classList.add('compact-studio');studioSide.append(preview.querySelector('.panel-heading'),preview.querySelector('.ab'));
-const studioScores=element('div',undefined,'studio-scores');studioScores.setAttribute('aria-label','소리 점수 요약');studioSide.append(studioScores);
-const studioNote=element('p','원본과 보완을 같은 위치에서 바꿔 들어보세요.','studio-note');studioSide.append(studioNote,autoPlacement,exampleCompare);preview.prepend(studioSide);studioTransport.append(studioWave);studioTransport.setAttribute('aria-label','재생과 파형');
+const studioScores=element('div',undefined,'studio-scores');studioScores.setAttribute('aria-label','소리 점수 요약');preview.prepend(studioScores);
+const studioNote=element('p','원본과 보완을 같은 위치에서 바꿔 들어보세요.','studio-note');studioSide.append(studioNote,autoPlacement,exampleCompare);preview.prepend(studioScores,studioSide);studioTransport.append(studioWave);studioTransport.setAttribute('aria-label','재생과 파형');
 const autoDetails=element('details',undefined,'studio-status');autoDetails.innerHTML='<summary>처리 상태·예시 설명</summary>';autoDetails.append($('auto-place-status'),exampleCompare);autoPlacement.append(autoDetails);
 const editingHelp=element('details',undefined,'studio-editing-help');editingHelp.innerHTML='<summary>트랙 편집 방법</summary>';editingHelp.append($('preview-timeline-help'));previewTimeline.append(editingHelp);
 const reviewTools=element('div',undefined,'studio-review-tools'),reviewButton=element('button','확인할 부분','secondary');reviewButton.id='open-review';reviewButton.setAttribute('aria-haspopup','dialog');reviewButton.setAttribute('aria-controls','review-dialog');reviewTools.append(reviewButton);
