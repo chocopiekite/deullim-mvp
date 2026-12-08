@@ -123,14 +123,27 @@ globalThis.DeullimCore=(()=>{
   const dry=clamp(.82-.2*clamp(strength,0,1),.62,.82),out=original.map((c,k)=>Float32Array.from(c,(v,i)=>v*dry+filtered[k][i]*(1-dry)));
   out.continuousNatural=true;out.originalMix=dry;return out;
  }
+ // Use one fixed, linked low-frequency curve only when measured pauses are
+ // bass-heavy relative to speech. No VAD switching during playback; frequencies
+ // above 350 Hz (including breath detail) remain unchanged.
+ function reduceStationaryRumble(channels,sr,probs){
+  const x=mono(channels),n=2048,hop=n/2,win=Float64Array.from({length:n},(_,i)=>Math.sin(Math.PI*i/n)),re=new Float64Array(n),im=new Float64Array(n),energy={noise:[0,0,0],voice:[0,0,0]};
+  for(let at=0;at+n<=x.length;at+=hop*3){const p=probs[Math.floor((at+n/2)/sr/.032)]??.5,kind=p<.08?'noise':p>.8?'voice':null;if(!kind)continue;for(let i=0;i<n;i++){re[i]=x[at+i]*win[i];im[i]=0;}fft(re,im);let low=0,total=0;for(let k=1;k<n/2;k++){const hz=k*sr/n,power=re[k]**2+im[k]**2;if(hz<300)low+=power;if(hz<8000)total+=power;}if(total<1e-8)continue;energy[kind][0]+=low;energy[kind][1]+=total;energy[kind][2]++;}
+  const noise=energy.noise[0]/Math.max(energy.noise[1],1e-20),voice=energy.voice[0]/Math.max(energy.voice[1],1e-20);
+  if(energy.noise[2]*hop*3/sr<.4||energy.voice[2]*hop*3/sr<.8||noise<.55||noise-voice<.3)return {channels,applied:false,noiseLowFraction:noise,voiceLowFraction:voice};
+  const curve=Float64Array.from({length:n},(_,k)=>{const hz=Math.min(k,n-k)*sr/n;return 10**(-5*clamp((350-hz)/190,0,1)/20);});
+  const out=channels.map(x=>{const y=new Float64Array(x.length),weight=new Float64Array(x.length);for(let at=-hop;at<x.length;at+=hop){for(let i=0;i<n;i++){re[i]=(x[at+i]||0)*win[i];im[i]=0;}fft(re,im);for(let i=0;i<n;i++){re[i]*=curve[i];im[i]*=curve[i];}fft(re,im,true);for(let i=0;i<n;i++)if(at+i>=0&&at+i<x.length){y[at+i]+=re[i]*win[i];weight[at+i]+=win[i]**2;}}return Float32Array.from(y,(v,i)=>v/Math.max(weight[i],1e-9));});
+  return {channels:out,applied:true,noiseLowFraction:noise,voiceLowFraction:voice};
+ }
  function qualityCheck(original,processed,sr,probs,before,after){let peak=0;for(const c of processed)for(const v of c)peak=Math.max(peak,Math.abs(v));const referenceDelta=(after.metrics.voiceMedian??0)-(before.metrics.voiceMedian??0),voice=before.frames.filter(f=>f.voice&&f.db>-60);const runs=merge(before.frames.filter(f=>f.voice).map(f=>({start:f.start,end:f.end})),.15),reviewRegions=runs.filter(r=>r.end-r.start>.3&&r.end<original[0].length/sr-.2).slice(0,3).map(r=>({start:Math.max(0,r.end-.35),end:Math.min(original[0].length/sr,r.end+.65)}));let attenuated=0;for(const f of voice){const i=Math.round(f.start/.1),next=after.frames[i];if(next&&next.db-f.db-referenceDelta < -12)attenuated++;}return {speechSpreadBefore:before.metrics.spread,speechSpreadAfter:after.metrics.spread,backgroundBefore:before.metrics.noiseMedian,backgroundAfter:after.metrics.noiseMedian,samplePeakDbfs:db(peak),durationPreserved:original[0].length===processed[0].length,reviewRegions,voiceAttenuationFraction:voice.length?attenuated/voice.length:null,note:'RMS·샘플 피크 점검이며 LUFS·트루피크·발음 명료도 평가가 아닙니다.'};}
  function improve(channels,sr,probs,before,options){let out=channels.map(c=>c.slice()),noiseApplied=false;const amount=options.strength??.9,continuousNatural=!!channels.continuousNatural&&!!options.preserveSpeech,levelReference=channels.noiseRejected?{...before,noiseRejected:channels.noiseRejected,speechSupport:channels.speechSupport}:before;
   if((options.noise||options.residual)&&!continuousNatural){out=out.map(x=>{const r=spectralClean(highpass(x,sr),sr,probs,options.residual?amount*(options.preserveSpeech?.3:.75):amount,options.preserveSpeech?.82:0,options.preserveSpeech?channels.speechDetails:null);noiseApplied||=r.applied;return r.data;});}
+  const rumble=continuousNatural&&(options.noise||options.residual)?reduceStationaryRumble(out,sr,probs):null;if(rumble?.applied){out=rumble.channels;noiseApplied=true;}
   if(options.level)out=levelDialogue(out,sr,probs,amount,options.preserveSpeech,(options.noise||options.residual)?levelReference:null,continuousNatural);
   const pauses=(options.noise||options.residual)&&!continuousNatural?stabilizePauses(out,sr,probs,amount,options.preserveSpeech?channels.speechSupport:null):null;if(pauses)out=pauses.channels;
   let peak=0;for(const c of out)for(const v of c)peak=Math.max(peak,Math.abs(v));const trim=peak>.89?.89/peak:1;if(trim<1)for(const c of out)for(let i=0;i<c.length;i++)c[i]*=trim;
-  return {channels:out,noiseApplied,pauseApplied:!!pauses?.applied,pauseReferenceDbfs:pauses?.referenceDbfs??null,peakTrimDb:db(trim)};
+  return {channels:out,noiseApplied,rumbleApplied:!!rumble?.applied,pauseApplied:!!pauses?.applied,pauseReferenceDbfs:pauses?.referenceDbfs??null,peakTrimDb:db(trim)};
  }
  function wav(ch,sr){const n=ch[0].length,channels=ch.length,bytes=n*channels*3,buffer=new ArrayBuffer(44+bytes),v=new DataView(buffer);const s=(at,t)=>{for(let i=0;i<t.length;i++)v.setUint8(at+i,t.charCodeAt(i));};s(0,'RIFF');v.setUint32(4,36+bytes,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,sr,true);v.setUint32(28,sr*channels*3,true);v.setUint16(32,channels*3,true);v.setUint16(34,24,true);s(36,'data');v.setUint32(40,bytes,true);let at=44;for(let i=0;i<n;i++)for(const c of ch){let q=Math.round(clamp(c[i],-1,1)*8388607);v.setUint8(at++,q&255);v.setUint8(at++,(q>>8)&255);v.setUint8(at++,(q>>16)&255);}return buffer;}
- return {clamp,db,quantile,mono,resample,analyse,improve,levelDialogue,spectralClean,speechProtection,repairImpulses,stabilizePauses,protectSpeech,naturalSpeechMix,qualityCheck,wav,fft,flatDamage};
+ return {clamp,db,quantile,mono,resample,analyse,improve,levelDialogue,spectralClean,speechProtection,repairImpulses,stabilizePauses,protectSpeech,naturalSpeechMix,reduceStationaryRumble,qualityCheck,wav,fft,flatDamage};
 })();
